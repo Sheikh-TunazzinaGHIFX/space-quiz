@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Space Exploration Quiz</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      --bg: #f5f7fb;
+      --surface: #fff;
+      --text: #172033;
+      --muted: #596579;
+      --border: #d7deea;
+      --accent: #3759c7;
+      --accent-contrast: #fff;
+      --correct: #176b3a;
+      --correct-bg: #e4f6e9;
+      --wrong: #a52e32;
+      --wrong-bg: #ffebeb;
+      --focus: #7c9cff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --surface: #1d2738;
+        --text: #edf2fb;
+        --muted: #b4bfd1;
+        --border: #3b485e;
+        --accent: #9db4ff;
+        --accent-contrast: #10182b;
+        --correct: #8ee0a8;
+        --correct-bg: #193b2a;
+        --wrong: #ffaaaa;
+        --wrong-bg: #492426;
+        --focus: #abc0ff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      width: min(100%, 38rem);
+      margin: 0 auto;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--surface);
+      box-shadow: 0 0.6rem 2rem rgb(20 35 65 / 9%);
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.65rem; line-height: 1.2; }
+    h2 { margin: 1.35rem 0 0.6rem; font-size: 1.2rem; }
+    p { margin: 0.5rem 0 1rem; }
+    .intro, .muted { color: var(--muted); }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.5rem 0 0.45rem;
+      font-weight: 650;
+    }
+    progress { width: 100%; height: 0.7rem; accent-color: var(--accent); }
+    #question { margin-top: 1.5rem; }
+    #answers { display: grid; gap: 0.65rem; margin-top: 1rem; }
+    button {
+      min-height: 2.8rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    button:disabled { cursor: default; opacity: 0.86; }
+    button.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+    button.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+    #feedback { min-height: 3.2rem; margin-top: 1rem; padding: 0.7rem; border-radius: 0.6rem; }
+    #feedback:empty { padding: 0; min-height: 0; }
+    #feedback.correct { color: var(--correct); background: var(--correct-bg); }
+    #feedback.wrong { color: var(--wrong); background: var(--wrong-bg); }
+    .feedback-content { animation: pop 260ms ease-out; }
+    .feedback-content.shake { animation: shake 280ms ease-in-out; }
+    .primary {
+      margin-top: 0.85rem;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+      text-align: center;
+    }
+    .primary:disabled { opacity: 0.5; }
+    #results { text-align: center; }
+    #results ul { padding-left: 1.25rem; text-align: left; }
+    #results li { margin: 0.45rem 0; }
+    [hidden] { display: none !important; }
+    @keyframes pop { 50% { transform: scale(1.025); } }
+    @keyframes shake {
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+    @media (max-width: 32rem) {
+      body { padding: 0.75rem; }
+      main { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Space Exploration Quiz</h1>
+    <p class="intro">Ten quick questions about the worlds, missions, and science beyond Earth.</p>
+
+    <section id="quiz" aria-label="Quiz">
+      <div class="status-row">
+        <span id="progress-label">Question 1 of 10</span>
+        <span id="score-label" aria-live="polite">Score: 0</span>
+      </div>
+      <progress id="progress" max="10" value="0" aria-label="Quiz progress"></progress>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="answers"></div>
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <button id="next" class="primary" type="button" disabled>Next question</button>
+    </section>
+
+    <section id="results" aria-live="polite" hidden>
+      <h2 id="result-title"></h2>
+      <p id="result-score"></p>
+      <p id="result-message"></p>
+      <h2>Space facts to take with you</h2>
+      <ul>
+        <li>A light-year measures distance: how far light travels in one year.</li>
+        <li>The Moon's far side gets sunlight; it simply always faces away from Earth.</li>
+        <li>Communication delays make onboard autonomy essential for distant missions.</li>
+      </ul>
+      <button id="restart" class="primary" type="button">Play again</button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      { text: "Which two small moons orbit Mars?", options: ["Europa and Ganymede", "Phobos and Deimos", "Titan and Enceladus"], answer: 1, explanation: "Phobos and Deimos are Mars's two small natural satellites." },
+      { text: "Which planet has the hottest average surface temperature?", options: ["Mercury", "Venus", "Mars"], answer: 1, explanation: "Venus's dense carbon-dioxide atmosphere traps heat through a powerful greenhouse effect." },
+      { text: "What is the International Space Station?", options: ["A research laboratory in low Earth orbit", "A telescope beyond Neptune", "A crewed base on the Moon"], answer: 0, explanation: "The ISS is a crewed orbital laboratory supporting research and long-duration spaceflight." },
+      { text: "What best describes the Moon's far side?", options: ["It never receives sunlight", "It always faces away from Earth", "It is a separate moon"], answer: 1, explanation: "The Moon is tidally locked to Earth, so the same hemisphere faces us; the far side still has day and night." },
+      { text: "What does a light-year measure?", options: ["Time", "Distance", "A star's brightness"], answer: 1, explanation: "A light-year is the distance light travels in one year, not a duration." },
+      { text: "Which rover landed in Mars's Jezero Crater in 2021?", options: ["Curiosity", "Opportunity", "Perseverance"], answer: 2, explanation: "Perseverance explores Jezero Crater and collects samples for possible future return to Earth." },
+      { text: "What is Jupiter's Great Red Spot?", options: ["A long-lived storm", "A volcanic island", "Exposed solid ground"], answer: 0, explanation: "The Great Red Spot is a giant atmospheric storm observed for centuries." },
+      { text: "Why do distant spacecraft need onboard autonomy?", options: ["Radio signals cannot travel through space", "Communication delays prevent real-time control", "Every spacecraft quickly leaves the solar system"], answer: 1, explanation: "Radio messages can take minutes or hours to travel one way, so spacecraft must handle many tasks themselves." },
+      { text: "What are Saturn's rings mainly made of?", options: ["Water ice and rocky particles", "Hot gas", "One solid sheet of metal"], answer: 0, explanation: "The rings consist mostly of countless pieces of water ice, with some rocky material." },
+      { text: "Where does the James Webb Space Telescope operate?", options: ["On the Moon", "Near the Sun-Earth L2 point", "On the surface of Mars"], answer: 1, explanation: "JWST operates in a halo orbit around the Sun-Earth L2 region, about 1.5 million km from Earth." }
+    ];
+
+    const quiz = document.querySelector("#quiz");
+    const results = document.querySelector("#results");
+    const progress = document.querySelector("#progress");
+    const progressLabel = document.querySelector("#progress-label");
+    const scoreLabel = document.querySelector("#score-label");
+    const questionHeading = document.querySelector("#question");
+    const answers = document.querySelector("#answers");
+    const feedback = document.querySelector("#feedback");
+    const nextButton = document.querySelector("#next");
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      const item = questions[current];
+      answered = false;
+      progress.value = current;
+      progressLabel.textContent = `Question ${current + 1} of ${questions.length}`;
+      scoreLabel.textContent = `Score: ${score}`;
+      questionHeading.textContent = item.text;
+      feedback.textContent = "";
+      feedback.className = "";
+      nextButton.disabled = true;
+      nextButton.textContent = current === questions.length - 1 ? "See results" : "Next question";
+      answers.replaceChildren();
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answers.append(button);
+      });
+    }
+
+    function chooseAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const correct = selected === item.answer;
+      if (correct) score += 1;
+      scoreLabel.textContent = `Score: ${score}`;
+      [...answers.children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.answer) button.classList.add("correct");
+        else if (index === selected) button.classList.add("wrong");
+      });
+      feedback.className = correct ? "correct" : "wrong";
+      const content = document.createElement("div");
+      content.className = correct ? "feedback-content" : "feedback-content shake";
+      const strong = document.createElement("strong");
+      strong.textContent = correct ? "Correct! " : "Not quite. ";
+      content.append(strong, document.createTextNode(item.explanation));
+      feedback.replaceChildren(content);
+      nextButton.disabled = false;
+    }
+
+    function showResults() {
+      quiz.hidden = true;
+      results.hidden = false;
+      progress.value = questions.length;
+      const emoji = score >= 9 ? "🚀" : score >= 7 ? "🌟" : score >= 4 ? "🪐" : "🌙";
+      document.querySelector("#result-title").textContent = `${emoji} Mission complete!`;
+      document.querySelector("#result-score").textContent = `You scored ${score} out of ${questions.length}.`;
+      document.querySelector("#result-message").textContent = score >= 9 ? "Excellent work, space explorer!" : score >= 7 ? "Great work—your space knowledge is taking off." : score >= 4 ? "Nice discoveries. Keep exploring the cosmos." : "Every mission starts with a first step. Try again and see what you learn.";
+      document.querySelector("#restart").focus();
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (!answered) return;
+      if (current === questions.length - 1) showResults();
+      else {
+        current += 1;
+        renderQuestion();
+        questionHeading.focus();
+      }
+    });
+
+    document.querySelector("#restart").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      results.hidden = true;
+      quiz.hidden = false;
+      renderQuestion();
+      questionHeading.focus();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
